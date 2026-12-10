@@ -64,6 +64,10 @@ function raraxuan_chat_sanitize($input)
         'hide_paths' => sanitize_textarea_field($input['hide_paths'] ?? ''),
         'bottom' => min(400, max(0, absint($input['bottom'] ?? 20))),
         'bottom_mobile' => min(400, max(0, absint($input['bottom_mobile'] ?? 20))),
+        'side' => min(400, max(0, absint($input['side'] ?? 20))),
+        'side_mobile' => min(400, max(0, absint($input['side_mobile'] ?? 20))),
+        'own_button' => ! empty($input['own_button']),
+        'hide_mobile' => ! empty($input['hide_mobile']),
     ];
 }
 
@@ -280,6 +284,22 @@ function raraxuan_chat_settings_page()
                         <label><?php esc_html_e('Computer', 'raraxuan-chat'); ?> <input type="number" min="0" max="400" class="small-text" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[bottom]" value="<?php echo esc_attr((string) $options['bottom']); ?>"> px</label>
                         &nbsp; <label><?php esc_html_e('Phone', 'raraxuan-chat'); ?> <input type="number" min="0" max="400" class="small-text" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[bottom_mobile]" value="<?php echo esc_attr((string) $options['bottom_mobile']); ?>"> px</label>
                         <p class="description"><?php esc_html_e('Raise it when the bubble covers a sticky footer, cart bar, WhatsApp button or mobile menu.', 'raraxuan-chat'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Distance from the side', 'raraxuan-chat'); ?></th>
+                    <td>
+                        <label><?php esc_html_e('Computer', 'raraxuan-chat'); ?> <input type="number" min="0" max="400" class="small-text" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[side]" value="<?php echo esc_attr((string) $options['side']); ?>"> px</label>
+                        &nbsp; <label><?php esc_html_e('Phone', 'raraxuan-chat'); ?> <input type="number" min="0" max="400" class="small-text" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[side_mobile]" value="<?php echo esc_attr((string) $options['side_mobile']); ?>"> px</label>
+                        <p class="description"><?php esc_html_e('From the right edge (or the left, when Raraxuan → Chat Site → Look puts it bottom left). Line it up with your other floating buttons.', 'raraxuan-chat'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Your own button', 'raraxuan-chat'); ?></th>
+                    <td>
+                        <label><input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[own_button]" value="1" <?php checked($options['own_button']); ?>> <?php esc_html_e('Hide the round bubble: my own button opens the chat', 'raraxuan-chat'); ?></label><br>
+                        <label><input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[hide_mobile]" value="1" <?php checked($options['hide_mobile']); ?>> <?php esc_html_e('Hide the round bubble on phones only', 'raraxuan-chat'); ?></label>
+                        <p class="description"><?php esc_html_e('Any button or link to', 'raraxuan-chat'); ?> <code>#raraxuan-chat</code> <?php esc_html_e('opens the chat, for example a button in your WhatsApp / phone / email stack (Elementor: Link → #raraxuan-chat). Works with the bubble shown too.', 'raraxuan-chat'); ?></p>
                     </td>
                 </tr>
                 <tr>
