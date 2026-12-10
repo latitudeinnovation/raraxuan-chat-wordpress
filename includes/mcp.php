@@ -14,10 +14,46 @@ if (! defined('ABSPATH')) {
 add_action('rest_api_init', function () {
     register_rest_route('raraxuan/v1', '/mcp', [
         'methods' => 'POST',
-        'callback' => 'raraxuan_mcp_handle',
+        'callback' => 'raraxuan_mcp_handle_logged',
         'permission_callback' => '__return_true', // the Bearer token is checked inside
     ]);
 });
+
+/**
+ * Answers the call and keeps a short log of it for the settings page, so
+ * "Test connection failed" can be told apart from "never reached WordPress".
+ * No token, body or answer is stored.
+ */
+function raraxuan_mcp_handle_logged(WP_REST_Request $request)
+{
+    $GLOBALS['raraxuan_chat_is_self_test'] = false;
+    $response = raraxuan_mcp_handle($request);
+    $message = json_decode((string) $request->get_body(), true);
+    $data = $response->get_data();
+
+    raraxuan_mcp_log([
+        'time' => time(),
+        'method' => is_array($message) && isset($message['method']) ? substr((string) $message['method'], 0, 40) : '?',
+        'tool' => is_array($message) ? substr((string) ($message['params']['name'] ?? ''), 0, 40) : '',
+        'end_user' => trim((string) $request->get_header('x_raraxuan_end_user')) !== '',
+        'status' => $response->get_status(),
+        'note' => is_array($data) && isset($data['error']) ? substr(is_array($data['error']) ? (string) ($data['error']['message'] ?? '') : (string) $data['error'], 0, 120) : '',
+        'self_test' => ! empty($GLOBALS['raraxuan_chat_is_self_test']),
+    ]);
+
+    return $response;
+}
+
+/**
+ * @param  array{time: int, method: string, tool: string, end_user: bool, status: int, note: string, self_test: bool}  $entry
+ */
+function raraxuan_mcp_log(array $entry)
+{
+    $log = get_option('raraxuan_chat_calls', []);
+    $log = is_array($log) ? $log : [];
+    array_unshift($log, $entry);
+    update_option('raraxuan_chat_calls', array_slice($log, 0, 10), false);
+}
 
 function raraxuan_mcp_error($message, $status)
 {
@@ -139,6 +175,7 @@ function raraxuan_chat_is_self_test($given, $message, WP_REST_Request $request)
     }
 
     delete_transient('raraxuan_chat_self_test');
+    $GLOBALS['raraxuan_chat_is_self_test'] = true;
 
     return is_array($message)
         && ($message['method'] ?? '') === 'tools/list'

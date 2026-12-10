@@ -388,6 +388,26 @@ function raraxuan_chat_settings_page()
                 <?php wp_nonce_field('raraxuan_chat_test'); ?>
                 <?php submit_button(__('Run test', 'raraxuan-chat'), 'secondary', 'submit', false); ?>
             </form>
+            <?php $calls = get_option('raraxuan_chat_calls', []); ?>
+            <h3><?php esc_html_e('Recent calls to this site', 'raraxuan-chat'); ?></h3>
+            <?php if (! is_array($calls) || ! $calls) { ?>
+                <p class="description"><?php esc_html_e('None yet. If Raraxuan\'s Test connection fails and nothing shows here, the call was blocked before WordPress (Cloudflare, host firewall or a security plugin): allow /wp-json/raraxuan/ there.', 'raraxuan-chat'); ?></p>
+            <?php } else { ?>
+                <table class="widefat striped rxc-calls">
+                    <thead><tr><th><?php esc_html_e('When', 'raraxuan-chat'); ?></th><th><?php esc_html_e('From', 'raraxuan-chat'); ?></th><th><?php esc_html_e('Call', 'raraxuan-chat'); ?></th><th><?php esc_html_e('Result', 'raraxuan-chat'); ?></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($calls as $call) { ?>
+                        <tr>
+                            <td><?php echo esc_html(human_time_diff((int) $call['time']).' '.__('ago', 'raraxuan-chat')); ?></td>
+                            <td><?php echo esc_html(! empty($call['self_test']) ? __('Run test (this site)', 'raraxuan-chat') : (! empty($call['end_user']) ? __('Raraxuan, for a user', 'raraxuan-chat') : __('Raraxuan', 'raraxuan-chat'))); ?></td>
+                            <td><code><?php echo esc_html($call['method'].($call['tool'] !== '' ? ' '.$call['tool'] : '')); ?></code></td>
+                            <td><?php echo esc_html($call['status'].($call['note'] !== '' ? ' · '.$call['note'] : '')); ?></td>
+                        </tr>
+                    <?php } ?>
+                    </tbody>
+                </table>
+                <p class="description"><?php esc_html_e('Raraxuan\'s Test connection failed but is not listed? It was blocked before WordPress (Cloudflare, host firewall or a security plugin): allow /wp-json/raraxuan/ there.', 'raraxuan-chat'); ?></p>
+            <?php } ?>
             <p class="description"><?php esc_html_e('Calls this site the way Raraxuan does. Then the owner (an Administrator) logs in, opens the chat bubble, agrees to the consent and switches Read on.', 'raraxuan-chat'); ?></p>
         </div>
     </div>
@@ -396,6 +416,7 @@ function raraxuan_chat_settings_page()
         .rxc-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 16px; }
         .rxc-once { color: #b32d2e; }
         .rxc-inline { margin: -8px 0 16px; }
+        .rxc-calls { margin: 6px 0 8px; } .rxc-calls td, .rxc-calls th { padding: 6px 10px; }
         .rxc-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 4px 20px 16px; margin: 16px 0; }
         .rxc-checks li { margin: 6px 0; } .rxc-checks .ok .dashicons { color: #00a32a; } .rxc-checks .no .dashicons { color: #d63638; } .rxc-checks .optional { color: #646970; } .rxc-checks .optional .dashicons { color: #a7aaad; }
         .rxc-meta { font-size: 13px; font-weight: 400; margin-left: 8px; color: #646970; }
