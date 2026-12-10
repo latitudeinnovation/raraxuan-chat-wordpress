@@ -26,8 +26,12 @@ function raraxuan_mcp_error($message, $status)
 
 function raraxuan_mcp_handle(WP_REST_Request $request)
 {
-    if (! raraxuan_chat_has_token() || ! raraxuan_chat_options()['enabled']) {
-        return raraxuan_mcp_error('MCP access for Raraxuan is not configured.', 503);
+    if (! raraxuan_chat_options()['enabled']) {
+        return raraxuan_mcp_error('The chat is turned off: WordPress → Raraxuan Chat → 1. Turn on → Save Changes.', 503);
+    }
+
+    if (! raraxuan_chat_has_token()) {
+        return raraxuan_mcp_error('No token yet: WordPress → Raraxuan Chat → 5. Connect Raraxuan → Generate token.', 503);
     }
 
     $header = (string) $request->get_header('authorization');
