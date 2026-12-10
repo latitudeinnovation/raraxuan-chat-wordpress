@@ -51,7 +51,6 @@ function raraxuan_chat_sanitize($input)
         'enabled' => ! empty($input['enabled']),
         'site_key' => sanitize_text_field($input['site_key'] ?? ''),
         'site_secret' => $secret !== '' ? sanitize_text_field($secret) : $saved['site_secret'],
-        'mcp_token_hash' => $saved['mcp_token_hash'],
         'auto_update' => ! empty($input['auto_update']),
         'tools' => array_values(array_unique(array_merge(
             array_intersect($known, array_map('strval', (array) ($input['tools'] ?? []))),
@@ -76,9 +75,7 @@ add_action('admin_post_raraxuan_chat_token', function () {
     check_admin_referer('raraxuan_chat_token');
 
     $token = bin2hex(random_bytes(32));
-    $options = raraxuan_chat_options();
-    $options['mcp_token_hash'] = hash('sha256', $token);
-    update_option(RARAXUAN_CHAT_OPTION, $options, false);
+    update_option(RARAXUAN_CHAT_TOKEN_OPTION, hash('sha256', $token), false);
 
     // Shown once on the next page load, to this admin only, then gone.
     set_transient('raraxuan_chat_new_token_'.get_current_user_id(), $token, 600);

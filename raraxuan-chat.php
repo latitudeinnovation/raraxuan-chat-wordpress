@@ -3,7 +3,7 @@
  * Plugin Name:       Raraxuan Chat
  * Plugin URI:        https://github.com/latitudeinnovation/raraxuan-chat-wordpress
  * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. Logged-in users can ask about their own account (and WooCommerce orders). Read only.
- * Version:           1.2.1
+ * Version:           1.2.2
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Latitude Innovation
@@ -16,16 +16,18 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('RARAXUAN_CHAT_VERSION', '1.2.1');
+define('RARAXUAN_CHAT_VERSION', '1.2.2');
 define('RARAXUAN_CHAT_FILE', __FILE__);
 define('RARAXUAN_CHAT_OPTION', 'raraxuan_chat');
+// sha256 of the MCP token, in its own option: the settings form never touches it.
+define('RARAXUAN_CHAT_TOKEN_OPTION', 'raraxuan_chat_token_hash');
 define('RARAXUAN_CHAT_REPO', 'latitudeinnovation/raraxuan-chat-wordpress');
 define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js');
 
 /**
  * Settings, with defaults.
  *
- * @return array{enabled: bool, site_key: string, site_secret: string, mcp_token_hash: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int}
+ * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int}
  */
 function raraxuan_chat_options()
 {
@@ -35,7 +37,6 @@ function raraxuan_chat_options()
         'enabled' => false,
         'site_key' => '',
         'site_secret' => '',
-        'mcp_token_hash' => '',       // sha256 of the token: the token itself is shown once, never stored
         'auto_update' => true,        // install new GitHub releases automatically
         'tools' => ['my-account', 'search-site', 'search-products', 'my-orders', 'get-my-order'],
         'audience' => 'all',          // all | logged_in
@@ -72,11 +73,20 @@ function raraxuan_chat_from_config($key)
 }
 
 /**
+ * The saved sha256 of the MCP token ('' = none). The token itself is shown
+ * once when it is made and never stored.
+ */
+function raraxuan_chat_token_hash()
+{
+    return (string) get_option(RARAXUAN_CHAT_TOKEN_OPTION, '');
+}
+
+/**
  * Whether a token for Raraxuan exists (wp-config constant or the saved hash).
  */
 function raraxuan_chat_has_token()
 {
-    return raraxuan_chat_from_config('mcp_token') || raraxuan_chat_options()['mcp_token_hash'] !== '';
+    return raraxuan_chat_from_config('mcp_token') || raraxuan_chat_token_hash() !== '';
 }
 
 /**
@@ -95,7 +105,7 @@ function raraxuan_chat_token_matches($given)
         return hash_equals((string) constant('RARAXUAN_MCP_TOKEN'), $given);
     }
 
-    $hash = raraxuan_chat_options()['mcp_token_hash'];
+    $hash = raraxuan_chat_token_hash();
 
     return $hash !== '' && hash_equals($hash, hash('sha256', $given));
 }
