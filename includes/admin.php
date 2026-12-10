@@ -305,7 +305,7 @@ function raraxuan_chat_settings_page()
                 <tr>
                     <th scope="row"><?php esc_html_e('Place it in a page', 'raraxuan-chat'); ?></th>
                     <td>
-                        <p><strong><?php esc_html_e('Elementor:', 'raraxuan-chat'); ?></strong> <?php esc_html_e('search the widget "Raraxuan Chat" and drag it where you want it. Choose "Chat box here" or "Floating bubble on this page".', 'raraxuan-chat'); ?></p>
+                        <p><strong><?php esc_html_e('Elementor:', 'raraxuan-chat'); ?></strong> <?php esc_html_e('search the widget "Raraxuan Chat" and drag it where you want it. Choose "Chat box here", "Floating bubble on this page" or "Button that opens the chat" (style it like your other floating buttons; in a footer template it is on every page).', 'raraxuan-chat'); ?></p>
                         <p><strong><?php esc_html_e('Any editor (blocks, classic, other builders):', 'raraxuan-chat'); ?></strong> <?php esc_html_e('add a Shortcode block with', 'raraxuan-chat'); ?> <code>[raraxuan_chat]</code> <?php esc_html_e('for a chat box, height optional:', 'raraxuan-chat'); ?> <code>[raraxuan_chat height="500px"]</code>. <?php esc_html_e('Bubble on that page only:', 'raraxuan-chat'); ?> <code>[raraxuan_chat mode="bubble"]</code></p>
                         <p class="description"><?php esc_html_e('One chat per page: a chat box replaces the bubble on that page.', 'raraxuan-chat'); ?></p>
                     </td>

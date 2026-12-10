@@ -13,17 +13,25 @@ if (! defined('ABSPATH')) {
  *  - otherwise the floating bubble follows the settings (on/off, hidden paths).
  */
 
-$GLOBALS['raraxuan_chat_placement'] = ['box' => null, 'bubble' => false];
+$GLOBALS['raraxuan_chat_placement'] = ['box' => null, 'bubble' => false, 'own_button' => false];
 
 /**
  * The page's chat box, or a marker that turns the bubble on for this page.
  *
- * @param  string  $mode  box | bubble
+ * @param  string  $mode  box | bubble | button (a button on this page opens the chat)
  * @param  string  $height  e.g. 600px, 70vh
+ * @param  bool  $hideBubble  button mode: hide the round bubble on this page
  */
-function raraxuan_chat_place($mode = 'box', $height = '600px')
+function raraxuan_chat_place($mode = 'box', $height = '600px', $hideBubble = false)
 {
     $placement = &$GLOBALS['raraxuan_chat_placement'];
+
+    if ($mode === 'button') {
+        $placement['bubble'] = true;
+        $placement['own_button'] = $placement['own_button'] || $hideBubble;
+
+        return '';
+    }
 
     if ($mode === 'bubble') {
         $placement['bubble'] = true;

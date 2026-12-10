@@ -1,7 +1,7 @@
 === Raraxuan Chat ===
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 
 Raraxuan AI chat for any WordPress site: floating bubble, shortcode or Elementor widget. Logged-in users can ask about their own account and WooCommerce orders. Read only. Updates itself from GitHub releases.

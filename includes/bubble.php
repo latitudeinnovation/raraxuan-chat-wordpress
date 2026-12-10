@@ -40,7 +40,10 @@ function raraxuan_chat_bubble()
     if ($box !== null) {
         $data['target'] = '#'.$box;
     } else {
-        echo '<style>'.raraxuan_chat_bubble_css($options)."</style>\n";
+        // A "Button that opens the chat" on this page (Elementor) can hide the bubble.
+        $css = $options;
+        $css['own_button'] = $options['own_button'] || ! empty($placement['own_button']);
+        echo '<style>'.raraxuan_chat_bubble_css($css)."</style>\n";
     }
 
     // The user's signed id is never written into the page, so a page cache
