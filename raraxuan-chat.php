@@ -3,7 +3,7 @@
  * Plugin Name:       Raraxuan Chat
  * Plugin URI:        https://github.com/latitudeinnovation/raraxuan-chat-wordpress
  * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. Logged-in users can ask about their own account (and WooCommerce orders). Read only.
- * Version:           1.2.4
+ * Version:           1.3.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Latitude Innovation
@@ -16,7 +16,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('RARAXUAN_CHAT_VERSION', '1.2.4');
+define('RARAXUAN_CHAT_VERSION', '1.3.0');
 define('RARAXUAN_CHAT_FILE', __FILE__);
 define('RARAXUAN_CHAT_OPTION', 'raraxuan_chat');
 // sha256 of the MCP token, in its own option: the settings form never touches it.
@@ -27,7 +27,7 @@ define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js
 /**
  * Settings, with defaults.
  *
- * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int}
+ * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool}
  */
 function raraxuan_chat_options()
 {
@@ -44,6 +44,10 @@ function raraxuan_chat_options()
         'hide_paths' => '',           // one path per line, /checkout or /shop/*
         'bottom' => 20,               // px from the bottom, desktop
         'bottom_mobile' => 20,        // px from the bottom, phones
+        'side' => 20,                 // px from the left or right edge, desktop
+        'side_mobile' => 20,          // px from the left or right edge, phones
+        'own_button' => false,        // no round bubble: the site's own #raraxuan-chat link opens the chat
+        'hide_mobile' => false,       // no round bubble on phones (#raraxuan-chat links still open it)
     ], is_array($saved) ? $saved : []);
 }
 

@@ -40,12 +40,7 @@ function raraxuan_chat_bubble()
     if ($box !== null) {
         $data['target'] = '#'.$box;
     } else {
-        // Room for a sticky footer, cart bar or mobile menu.
-        printf(
-            "<style>raraxuan-chat{--rc-bottom:%dpx}@media (max-width:767px){raraxuan-chat{--rc-bottom:%dpx}}</style>\n",
-            max(0, (int) $options['bottom']),
-            max(0, (int) $options['bottom_mobile'])
-        );
+        echo '<style>'.raraxuan_chat_bubble_css($options)."</style>\n";
     }
 
     // The user's signed id is never written into the page, so a page cache
@@ -54,6 +49,11 @@ function raraxuan_chat_bubble()
     // just gets an anonymous chat.
     $identify = is_user_logged_in() && raraxuan_chat_setting('site_secret') !== '';
 
+    // Keys typed in the chat stay in the chat: a page script listening for
+    // Space or arrows (a game, a slider) must not swallow them. Links to
+    // #raraxuan-chat open the chat (the site's own button).
+    echo "<script>(function(){var d=document;function el(){return d.querySelector('raraxuan-chat')}function keep(c){if(c._rxcKeys)return;c._rxcKeys=1;['keydown','keyup','keypress'].forEach(function(t){c.addEventListener(t,function(e){e.stopPropagation()})})}var n=0,t=setInterval(function(){var c=el();if(c){keep(c);clearInterval(t)}else if(++n>100){clearInterval(t)}},200);d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href\$=\"#raraxuan-chat\"],.raraxuan-chat-open');var c=el();if(!a||!c||typeof c.open!=='function')return;e.preventDefault();e.stopPropagation();c.hasAttribute('data-open')?c.close():c.open()},true)})();</script>\n";
+
     printf(
         "<script>(function(){var d=document,s=d.createElement('script'),a=%s,k;s.src=%s;s.async=true;for(k in a)s.dataset[k]=a[k];function go(){d.body.appendChild(s)}if(!%s||!window.fetch){go();return}fetch(%s,{method:'POST',credentials:'same-origin',cache:'no-store',body:new URLSearchParams({action:'raraxuan_chat_identity'})}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.success)for(k in j.data)s.dataset[k]=j.data[k]}).catch(function(){}).then(go)})();</script>\n",
         wp_json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
@@ -61,6 +61,31 @@ function raraxuan_chat_bubble()
         $identify ? 'true' : 'false',
         wp_json_encode(admin_url('admin-ajax.php'), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES)
     );
+}
+
+/**
+ * Where the floating bubble sits: distance from the bottom and from its side
+ * (right, or left when Raraxuan puts it bottom left or the visitor dragged it
+ * there), and whether the round bubble shows at all. The open chat always shows.
+ *
+ * @param  array{bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool}  $options
+ */
+function raraxuan_chat_bubble_css(array $options)
+{
+    $place = function ($bottom, $side) {
+        $bottom = max(0, (int) $bottom);
+        $side = max(0, (int) $side);
+
+        return "raraxuan-chat{--rc-bottom:{$bottom}px}"
+            ."raraxuan-chat:not([position=bottom-left]):not([data-side=left]){right:{$side}px}"
+            ."raraxuan-chat[position=bottom-left]:not([data-side=right]),raraxuan-chat[data-side=left]{left:{$side}px}";
+    };
+    $hidden = 'raraxuan-chat:not([data-open]):not([inline]){display:none}';
+
+    $css = $place($options['bottom'], $options['side'])
+        .'@media (max-width:767px){'.$place($options['bottom_mobile'], $options['side_mobile']).($options['hide_mobile'] ? $hidden : '').'}';
+
+    return $css.($options['own_button'] ? $hidden : '');
 }
 
 /**
