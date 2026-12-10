@@ -3,7 +3,7 @@
  * Plugin Name:       Raraxuan Chat
  * Plugin URI:        https://github.com/latitudeinnovation/raraxuan-chat-wordpress
  * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. Logged-in users can ask about their own account (and WooCommerce orders). Read only.
- * Version:           1.2.2
+ * Version:           1.2.3
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Latitude Innovation
@@ -16,7 +16,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('RARAXUAN_CHAT_VERSION', '1.2.2');
+define('RARAXUAN_CHAT_VERSION', '1.2.3');
 define('RARAXUAN_CHAT_FILE', __FILE__);
 define('RARAXUAN_CHAT_OPTION', 'raraxuan_chat');
 // sha256 of the MCP token, in its own option: the settings form never touches it.
