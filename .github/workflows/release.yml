@@ -1,0 +1,37 @@
+name: Release
+
+# Push a tag like v1.2.0 → this builds raraxuan-chat.zip and publishes a
+# GitHub release. Every site running the plugin sees the update within
+# about 6 hours and, with auto-update on, installs it.
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches the plugin version
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          HEADER=$(grep -m1 -E '^ \* Version:' raraxuan-chat.php | awk '{print $3}')
+          CONSTANT=$(grep -m1 "RARAXUAN_CHAT_VERSION'" raraxuan-chat.php | grep -oE "[0-9]+\.[0-9]+\.[0-9]+")
+          STABLE=$(grep -m1 '^Stable tag:' readme.txt | awk '{print $3}')
+          echo "tag=$TAG header=$HEADER constant=$CONSTANT readme=$STABLE"
+          [ "$TAG" = "$HEADER" ] && [ "$TAG" = "$CONSTANT" ] && [ "$TAG" = "$STABLE" ] || { echo "Version mismatch: run bin/release.sh $TAG"; exit 1; }
+
+      - name: Lint PHP
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+      - name: Build raraxuan-chat.zip
+        run: git archive --format=zip --prefix=raraxuan-chat/ -o raraxuan-chat.zip "$GITHUB_REF_NAME"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" raraxuan-chat.zip --title "$GITHUB_REF_NAME" --generate-notes
