@@ -53,7 +53,13 @@ function raraxuan_chat_sanitize($input)
         'site_secret' => $secret !== '' ? sanitize_text_field($secret) : $saved['site_secret'],
         'mcp_token_hash' => $saved['mcp_token_hash'],
         'auto_update' => ! empty($input['auto_update']),
-        'tools' => array_values(array_intersect($known, array_map('strval', (array) ($input['tools'] ?? [])))),
+        'tools' => array_values(array_unique(array_merge(
+            array_intersect($known, array_map('strval', (array) ($input['tools'] ?? []))),
+            // Boxes of tools this site cannot run are disabled and never posted: keep their saved choice.
+            array_filter((array) $saved['tools'], function ($name) {
+                return ! raraxuan_chat_tool_available($name);
+            })
+        ))),
         'audience' => ($input['audience'] ?? '') === 'logged_in' ? 'logged_in' : 'all',
         'floating' => ! empty($input['floating']),
         'hide_paths' => sanitize_textarea_field($input['hide_paths'] ?? ''),
@@ -179,13 +185,16 @@ function raraxuan_chat_settings_page()
         [__('Site key', 'raraxuan-chat'), raraxuan_chat_setting('site_key') !== ''],
         [__('Signing secret', 'raraxuan-chat'), raraxuan_chat_setting('site_secret') !== ''],
         [__('Token for Raraxuan', 'raraxuan-chat'), $hasToken],
-        [__('WooCommerce (optional: shop tools)', 'raraxuan-chat'), $hasWoo],
+        [$hasWoo ? __('WooCommerce: shop tools available', 'raraxuan-chat') : __('WooCommerce not installed (optional: only for shop tools)', 'raraxuan-chat'), $hasWoo ? true : null],
         [__('Pretty permalinks', 'raraxuan-chat'), (string) get_option('permalink_structure') !== ''],
     ];
     ?>
     <div class="wrap raraxuan-chat">
-        <h1><span class="dashicons dashicons-format-chat"></span> <?php esc_html_e('Raraxuan Chat', 'raraxuan-chat'); ?></h1>
-        <p><?php esc_html_e('An AI chat bubble on your site. Visitors get answers from your FAQ; logged-in customers can also ask about their own orders. The chat only reads: it never changes anything.', 'raraxuan-chat'); ?></p>
+        <h1><span class="dashicons dashicons-format-chat"></span> <?php esc_html_e('Raraxuan Chat', 'raraxuan-chat'); ?>
+            <span class="rxc-meta">v<?php echo esc_html(RARAXUAN_CHAT_VERSION); ?>
+                · <a href="<?php echo esc_url('https://github.com/'.RARAXUAN_CHAT_REPO.'/releases'); ?>" target="_blank" rel="noopener"><?php esc_html_e('Release notes', 'raraxuan-chat'); ?></a>
+                · <a href="<?php echo esc_url('https://github.com/'.RARAXUAN_CHAT_REPO); ?>" target="_blank" rel="noopener">GitHub</a></span></h1>
+        <p><?php esc_html_e('An AI chat on your site. Visitors get answers from your FAQ; logged-in users can also ask about their own account (and their orders, with WooCommerce). The chat only reads: it never changes anything.', 'raraxuan-chat'); ?></p>
 
         <?php if (isset($_GET['token']) && ! $newToken) { ?>
             <div class="notice notice-warning"><p><?php esc_html_e('The new token was already shown once. Lost it? Generate a new one.', 'raraxuan-chat'); ?></p></div>
@@ -196,7 +205,7 @@ function raraxuan_chat_settings_page()
                 <h2><?php esc_html_e('Status', 'raraxuan-chat'); ?></h2>
                 <ul class="rxc-checks">
                     <?php foreach ($checks as $check) { ?>
-                        <li class="<?php echo $check[1] ? 'ok' : 'no'; ?>"><span class="dashicons dashicons-<?php echo $check[1] ? 'yes-alt' : 'warning'; ?>"></span> <?php echo esc_html($check[0]); ?></li>
+                        <li class="<?php echo $check[1] === null ? 'optional' : ($check[1] ? 'ok' : 'no'); ?>"><span class="dashicons dashicons-<?php echo $check[1] === null ? 'minus' : ($check[1] ? 'yes-alt' : 'warning'); ?>"></span> <?php echo esc_html($check[0]); ?></li>
                     <?php } ?>
                 </ul>
             </div>
@@ -294,16 +303,16 @@ function raraxuan_chat_settings_page()
                         <?php foreach (raraxuan_chat_all_tools() as $name => $tool) {
                             $available = raraxuan_chat_tool_available($tool); ?>
                             <label class="rxc-tool">
-                                <input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[tools][]" value="<?php echo esc_attr($name); ?>" <?php checked(in_array($name, (array) $options['tools'], true)); ?> <?php disabled(! $available); ?>>
+                                <input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[tools][]" value="<?php echo esc_attr($name); ?>" <?php checked($available && in_array($name, (array) $options['tools'], true)); ?> <?php disabled(! $available); ?>>
                                 <code><?php echo esc_html($name); ?></code> <?php echo esc_html($tool['label'] ?? $tool['description']); ?>
                                 <?php if (! $available) { ?><em>(<?php esc_html_e('needs WooCommerce', 'raraxuan-chat'); ?>)</em><?php } ?>
                             </label><br>
                         <?php } ?>
-                        <p class="description"><?php esc_html_e('Each customer only ever sees their own data. Visitors who are not logged in get no lookups.', 'raraxuan-chat'); ?></p>
+                        <p class="description"><?php esc_html_e('Each user only ever sees their own data. Visitors who are not logged in get no lookups.', 'raraxuan-chat'); ?></p>
                     </td>
                 </tr>
             </table>
-            <h2 id="updates"><?php esc_html_e('6. Updates', 'raraxuan-chat'); ?></h2>
+            <h2 id="updates"><?php esc_html_e('4. Updates', 'raraxuan-chat'); ?></h2>
             <table class="form-table" role="presentation">
                 <tr>
                     <th scope="row"><?php esc_html_e('Install updates', 'raraxuan-chat'); ?></th>
@@ -338,7 +347,7 @@ function raraxuan_chat_settings_page()
         <?php } ?>
 
         <div class="rxc-card">
-            <h2><?php esc_html_e('4. Connect Raraxuan', 'raraxuan-chat'); ?></h2>
+            <h2><?php esc_html_e('5. Connect Raraxuan', 'raraxuan-chat'); ?></h2>
             <p><?php esc_html_e('In Raraxuan → Connected Apps → New connected app, paste these two:', 'raraxuan-chat'); ?></p>
             <table class="form-table" role="presentation">
                 <tr>
@@ -373,7 +382,7 @@ function raraxuan_chat_settings_page()
         </div>
 
         <div class="rxc-card" id="test">
-            <h2><?php esc_html_e('5. Test', 'raraxuan-chat'); ?></h2>
+            <h2><?php esc_html_e('6. Test', 'raraxuan-chat'); ?></h2>
             <?php if (is_array($test)) { ?>
                 <div class="notice inline <?php echo $test['ok'] ? 'notice-success' : 'notice-error'; ?>"><p><?php echo esc_html($test['message']); ?></p></div>
             <?php } ?>
@@ -391,7 +400,8 @@ function raraxuan_chat_settings_page()
         .rxc-once { color: #b32d2e; }
         .rxc-inline { margin: -8px 0 16px; }
         .rxc-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 4px 20px 16px; margin: 16px 0; }
-        .rxc-checks li { margin: 6px 0; } .rxc-checks .ok .dashicons { color: #00a32a; } .rxc-checks .no .dashicons { color: #d63638; }
+        .rxc-checks li { margin: 6px 0; } .rxc-checks .ok .dashicons { color: #00a32a; } .rxc-checks .no .dashicons { color: #d63638; } .rxc-checks .optional { color: #646970; } .rxc-checks .optional .dashicons { color: #a7aaad; }
+        .rxc-meta { font-size: 13px; font-weight: 400; margin-left: 8px; color: #646970; }
         .rxc-tool { display: inline-block; margin: 4px 0; }
         @media (max-width: 960px) { .rxc-grid { grid-template-columns: 1fr; } }
     </style>

@@ -18,7 +18,7 @@ function raraxuan_chat_all_tools()
 {
     $tools = [
         'my-account' => [
-            'label' => 'My account: the customer\'s name, email and since when they are a member',
+            'label' => 'My account: the user\'s own name, email and member since',
             'description' => "The signed-in user's own account on this website: name, email, member since.",
             'input' => ['type' => 'object', 'properties' => new stdClass()],
             'annotations' => ['readOnlyHint' => true],
@@ -48,7 +48,7 @@ function raraxuan_chat_all_tools()
             'handler' => 'raraxuan_tool_search_products',
         ],
         'my-orders' => [
-            'label' => 'My orders: the customer\'s latest 10 orders',
+            'label' => 'My orders: the user\'s latest 10 orders',
             'needs' => 'woocommerce',
             'description' => "List the signed-in customer's latest orders: number, status, total, date.",
             'input' => ['type' => 'object', 'properties' => new stdClass()],
