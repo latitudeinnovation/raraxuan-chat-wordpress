@@ -91,6 +91,10 @@ function raraxuan_mcp_handle(WP_REST_Request $request)
         return new WP_REST_Response(null, 202);
     }
 
+    // Discovery needs no user. server/discover (the 2026 handshake) gets
+    // "Method not found" below, so the client falls back to initialize.
+    $discovery = ['server/discover', 'initialize', 'tools/list', 'ping'];
+
     // The user Raraxuan acts for: the same id the bubble signed (data-user-id).
     $endUser = trim((string) $request->get_header('x_raraxuan_end_user'));
     $user = null;
@@ -103,7 +107,7 @@ function raraxuan_mcp_handle(WP_REST_Request $request)
         }
 
         wp_set_current_user($user->ID);
-    } elseif (! in_array($method, ['initialize', 'tools/list', 'ping'], true)) {
+    } elseif (! in_array($method, $discovery, true)) {
         return raraxuan_mcp_error('Missing end user.', 403);
     }
 
