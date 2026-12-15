@@ -68,6 +68,7 @@ function raraxuan_chat_sanitize($input)
         'side_mobile' => min(400, max(0, absint($input['side_mobile'] ?? 20))),
         'own_button' => ! empty($input['own_button']),
         'hide_mobile' => ! empty($input['hide_mobile']),
+        'follow_look' => ! empty($input['follow_look']),
     ];
 }
 
@@ -300,6 +301,17 @@ function raraxuan_chat_settings_page()
                         <label><input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[own_button]" value="1" <?php checked($options['own_button']); ?>> <?php esc_html_e('Hide the round bubble: my own button opens the chat', 'raraxuan-chat'); ?></label><br>
                         <label><input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[hide_mobile]" value="1" <?php checked($options['hide_mobile']); ?>> <?php esc_html_e('Hide the round bubble on phones only', 'raraxuan-chat'); ?></label>
                         <p class="description"><?php esc_html_e('Any button or link to', 'raraxuan-chat'); ?> <code>#raraxuan-chat</code> <?php esc_html_e('opens the chat, for example a button in your WhatsApp / phone / email stack (Elementor: Link → #raraxuan-chat). Works with the bubble shown too.', 'raraxuan-chat'); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><?php esc_html_e('Buttons follow Raraxuan', 'raraxuan-chat'); ?></th>
+                    <td>
+                        <label><input type="checkbox" name="<?php echo esc_attr(RARAXUAN_CHAT_OPTION); ?>[follow_look]" value="1" <?php checked($options['follow_look']); ?>> <?php esc_html_e('My own buttons use the look set in Raraxuan → Chat Sites → Look', 'raraxuan-chat'); ?></label>
+                        <p class="description">
+                            <code>#raraxuan-chat</code> <?php esc_html_e('buttons get the accent colour, the assistant\'s picture and the bubble label beside them.', 'raraxuan-chat'); ?><br>
+                            <code>#raraxuan-contact</code> <?php esc_html_e('buttons become "Talk to an expert": they open WhatsApp or a call to the number set in Raraxuan, in the same colour (hidden when no number is set).', 'raraxuan-chat'); ?><br>
+                            <?php esc_html_e('Empty Look fields keep your own colours and icons. Turn this off to style the buttons only in your page builder.', 'raraxuan-chat'); ?>
+                        </p>
                     </td>
                 </tr>
                 <tr>

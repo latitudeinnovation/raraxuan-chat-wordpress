@@ -42,3 +42,6 @@ Settings → Permalinks → Post name → Save.
 
 = One customer sees another's chat =
 A page cache stores logged-in pages. The plugin asks caches not to (DONOTCACHEPAGE); also make sure your cache plugin skips logged-in users.
+
+= My own icons (Elementor Social Icons) should look like the chat =
+Settings → Raraxuan Chat → tick "Use own button" and "Buttons follow Raraxuan". Set the icon links in Elementor: #raraxuan-chat opens the chat, #raraxuan-contact is "Talk to an expert". Then change the colour, picture, bubble label and contact number in Raraxuan → Chat Sites → Look: the icons follow on the next page load, with no change in WordPress.

@@ -27,7 +27,7 @@ define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js
 /**
  * Settings, with defaults.
  *
- * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool}
+ * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool, follow_look: bool}
  */
 function raraxuan_chat_options()
 {
@@ -48,6 +48,7 @@ function raraxuan_chat_options()
         'side_mobile' => 20,          // px from the left or right edge, phones
         'own_button' => false,        // no round bubble: the site's own #raraxuan-chat link opens the chat
         'hide_mobile' => false,       // no round bubble on phones (#raraxuan-chat links still open it)
+        'follow_look' => true,        // #raraxuan-chat / #raraxuan-contact links take the Look set in Raraxuan
     ], is_array($saved) ? $saved : []);
 }
 
