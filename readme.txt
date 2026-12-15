@@ -1,7 +1,7 @@
 === Raraxuan Chat ===
 Requires at least: 6.0
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 
 Raraxuan AI chat for any WordPress site: floating bubble, shortcode or Elementor widget. Logged-in users can ask about their own account and WooCommerce orders. Read only. Updates itself from GitHub releases.
@@ -42,3 +42,6 @@ Settings → Permalinks → Post name → Save.
 
 = One customer sees another's chat =
 A page cache stores logged-in pages. The plugin asks caches not to (DONOTCACHEPAGE); also make sure your cache plugin skips logged-in users.
+
+= My own icons (Elementor Social Icons) should look like the chat =
+Settings → Raraxuan Chat → tick "Use own button" and "Buttons follow Raraxuan". Set the icon links in Elementor: #raraxuan-chat opens the chat, #raraxuan-contact is "Talk to an expert". Then change the colour, picture, bubble label and contact number in Raraxuan → Chat Sites → Look: the icons follow on the next page load, with no change in WordPress.

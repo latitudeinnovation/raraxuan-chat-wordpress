@@ -3,7 +3,7 @@
  * Plugin Name:       Raraxuan Chat
  * Plugin URI:        https://github.com/latitudeinnovation/raraxuan-chat-wordpress
  * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. Logged-in users can ask about their own account (and WooCommerce orders). Read only.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Latitude Innovation
@@ -16,7 +16,7 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-define('RARAXUAN_CHAT_VERSION', '1.4.0');
+define('RARAXUAN_CHAT_VERSION', '1.5.0');
 define('RARAXUAN_CHAT_FILE', __FILE__);
 define('RARAXUAN_CHAT_OPTION', 'raraxuan_chat');
 // sha256 of the MCP token, in its own option: the settings form never touches it.
@@ -27,7 +27,7 @@ define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js
 /**
  * Settings, with defaults.
  *
- * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool}
+ * @return array{enabled: bool, site_key: string, site_secret: string, auto_update: bool, tools: array<int, string>, audience: string, floating: bool, hide_paths: string, bottom: int, bottom_mobile: int, side: int, side_mobile: int, own_button: bool, hide_mobile: bool, follow_look: bool}
  */
 function raraxuan_chat_options()
 {
@@ -48,6 +48,7 @@ function raraxuan_chat_options()
         'side_mobile' => 20,          // px from the left or right edge, phones
         'own_button' => false,        // no round bubble: the site's own #raraxuan-chat link opens the chat
         'hide_mobile' => false,       // no round bubble on phones (#raraxuan-chat links still open it)
+        'follow_look' => true,        // #raraxuan-chat / #raraxuan-contact links take the Look set in Raraxuan
     ], is_array($saved) ? $saved : []);
 }
 

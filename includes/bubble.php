@@ -37,6 +37,12 @@ function raraxuan_chat_bubble()
 
     $data = ['key' => $key];
 
+    // The site's own #raraxuan-chat / #raraxuan-contact buttons take the colour, picture, bubble label
+    // and contact number set in Raraxuan → Chat Sites → Look (widget 1.16.0+).
+    if ($options['follow_look']) {
+        $data['styleButtons'] = '';
+    }
+
     if ($box !== null) {
         $data['target'] = '#'.$box;
     } else {
