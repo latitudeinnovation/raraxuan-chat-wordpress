@@ -9,6 +9,7 @@ Raraxuan AI chat for any WordPress site: floating bubble, shortcode or Elementor
 == Description ==
 
 * Chat bubble on every page. Visitors get answers from your agent's FAQ.
+* The AI can read every public page and post of the site, header, footer and Elementor templates included: shop and category pages, prices in custom fields, contact details. Tools "List pages" and "Read a page". Only what a logged-out visitor can see.
 * Logged-in customers are signed, so the chat can look up their own orders. Nobody else's.
 * Read only: the plugin never changes, cancels or deletes anything.
 * Settings in the admin sidebar: Raraxuan Chat.
@@ -31,7 +32,12 @@ Optional: put secrets in wp-config.php instead of the database. They then win ov
 
 Use the raraxuan_tools filter. Every tool needs 'annotations' => ['readOnlyHint' => true] and a handler that only reads; anything else is dropped.
 
+Read a page opens the page over HTTP, logged out. If your host blocks a site from opening its own pages, it builds the text inside WordPress instead (content, Elementor, custom fields). Change which content types are listed with the raraxuan_public_post_types filter.
+
 == Frequently Asked Questions ==
+
+= The AI says it only sees the page title =
+Settings → Raraxuan Chat → tools: tick "List pages" and "Read a page", Save. Updating to 1.6.0 switches them on by itself.
 
 = Test says 401 =
 Your host strips the Authorization header. On Apache add to .htaccess, above "# BEGIN WordPress":

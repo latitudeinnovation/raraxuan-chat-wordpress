@@ -59,6 +59,8 @@ function raraxuan_chat_sanitize($input)
                 return ! raraxuan_chat_tool_available($name);
             })
         ))),
+        // Every tool shown on this form: one added later is switched on once (see raraxuan_chat_options).
+        'tools_offered' => $known,
         'audience' => ($input['audience'] ?? '') === 'logged_in' ? 'logged_in' : 'all',
         'floating' => ! empty($input['floating']),
         'hide_paths' => sanitize_textarea_field($input['hide_paths'] ?? ''),

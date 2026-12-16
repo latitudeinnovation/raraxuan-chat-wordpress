@@ -26,7 +26,7 @@ function raraxuan_chat_all_tools()
         ],
         'search-site' => [
             'label' => 'Search the site: public pages and posts (title, short text, link)',
-            'description' => 'Search this website\'s public pages and posts by words. Returns title, a short text and the link. Use for questions the FAQ does not answer, e.g. opening hours, a service, a policy page.',
+            'description' => 'Search this website\'s public pages, posts and other content by words. Returns title, a short text and the link (read-page gives the whole page). Use for questions the FAQ does not answer, e.g. opening hours, a service, a policy page.',
             'input' => [
                 'type' => 'object',
                 'properties' => ['search' => ['type' => 'string', 'description' => 'One or two key words, e.g. "delivery" or "opening hours"']],
@@ -34,6 +34,33 @@ function raraxuan_chat_all_tools()
             ],
             'annotations' => ['readOnlyHint' => true],
             'handler' => 'raraxuan_tool_search_site',
+        ],
+        'list-pages' => [
+            'label' => 'List pages: every published page, post and product type, with links',
+            'description' => 'List what this website has: every kind of content (pages, posts, products, services and the site\'s own types) with counts and links, and all pages. Give a type to list its items and categories. Use it to find the right page, then read-page to read it.',
+            'input' => [
+                'type' => 'object',
+                'properties' => [
+                    'type' => ['type' => 'string', 'description' => 'Optional: a content type from the first list, e.g. "post" or "product"'],
+                    'offset' => ['type' => 'integer', 'description' => 'Optional: skip this many items (for the next 100)'],
+                ],
+            ],
+            'annotations' => ['readOnlyHint' => true],
+            'handler' => 'raraxuan_tool_list_pages',
+        ],
+        'read-page' => [
+            'label' => 'Read a page: the text of any public page of the site (Elementor, shop, archives)',
+            'description' => 'Read one page of this website as a visitor sees it: its text, prices, contact details and links. Works for every public page, including the shop, category and archive pages. When the user asks about the page they are on, read the page address given with the message. Long pages come in parts.',
+            'input' => [
+                'type' => 'object',
+                'properties' => [
+                    'url' => ['type' => 'string', 'description' => 'The link or path of a page on this website, e.g. "/shop/" or "https://example.com/about/"'],
+                    'part' => ['type' => 'integer', 'description' => 'Optional: which part of a long page, from 1'],
+                ],
+                'required' => ['url'],
+            ],
+            'annotations' => ['readOnlyHint' => true],
+            'handler' => 'raraxuan_tool_read_page',
         ],
         'search-products' => [
             'label' => 'Search products: price, in stock or not, link',
@@ -180,7 +207,7 @@ function raraxuan_tool_search_site($user, array $args)
 
     $query = new WP_Query([
         's' => $search,
-        'post_type' => array_values(get_post_types(['public' => true, 'exclude_from_search' => false])),
+        'post_type' => array_keys(raraxuan_public_post_types()),
         'post_status' => 'publish',
         'has_password' => false,
         'posts_per_page' => 5,
@@ -195,6 +222,11 @@ function raraxuan_tool_search_site($user, array $args)
     $lines = [];
     foreach ($query->posts as $post) {
         $text = wp_trim_words(wp_strip_all_tags(strip_shortcodes($post->post_excerpt !== '' ? $post->post_excerpt : $post->post_content)), 40);
+
+        // Built with custom fields only (e.g. a product card): show those.
+        if ($text === '') {
+            $text = str_replace("\n", '; ', raraxuan_post_fields($post, 6));
+        }
         $lines[] = '- '.get_the_title($post).': '.$text.' '.get_permalink($post);
     }
 

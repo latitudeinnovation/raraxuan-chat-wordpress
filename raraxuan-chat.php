@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Raraxuan Chat
  * Plugin URI:        https://github.com/latitudeinnovation/raraxuan-chat-wordpress
- * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. Logged-in users can ask about their own account (and WooCommerce orders). Read only.
+ * Description:       Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or Elementor widget. The AI can read every public page of the site; logged-in users can ask about their own account (and WooCommerce orders). Read only.
  * Version:           1.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -22,6 +22,11 @@ define('RARAXUAN_CHAT_OPTION', 'raraxuan_chat');
 // sha256 of the MCP token, in its own option: the settings form never touches it.
 define('RARAXUAN_CHAT_TOKEN_OPTION', 'raraxuan_chat_token_hash');
 define('RARAXUAN_CHAT_REPO', 'latitudeinnovation/raraxuan-chat-wordpress');
+// Tools on by default. One added in a new version is switched on for sites
+// that already saved their choice too, unless it was offered there and left off.
+define('RARAXUAN_CHAT_DEFAULT_TOOLS', ['my-account', 'search-site', 'list-pages', 'read-page', 'search-products', 'my-orders', 'get-my-order']);
+// The tools of 1.5.0 and before, for sites saved before tools_offered was kept.
+define('RARAXUAN_CHAT_FIRST_TOOLS', ['my-account', 'search-site', 'search-products', 'my-orders', 'get-my-order']);
 define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js');
 
 /**
@@ -32,13 +37,22 @@ define('RARAXUAN_CHAT_SCRIPT', 'https://ai.raraxuan.com/chat/v1/raraxuan-chat.js
 function raraxuan_chat_options()
 {
     $saved = get_option(RARAXUAN_CHAT_OPTION, []);
+    $saved = is_array($saved) ? $saved : [];
+
+    if (isset($saved['tools'])) {
+        $offered = isset($saved['tools_offered']) ? (array) $saved['tools_offered'] : RARAXUAN_CHAT_FIRST_TOOLS;
+        $saved['tools'] = array_values(array_unique(array_merge(
+            (array) $saved['tools'],
+            array_diff(RARAXUAN_CHAT_DEFAULT_TOOLS, $offered)
+        )));
+    }
 
     return array_merge([
         'enabled' => false,
         'site_key' => '',
         'site_secret' => '',
         'auto_update' => true,        // install new GitHub releases automatically
-        'tools' => ['my-account', 'search-site', 'search-products', 'my-orders', 'get-my-order'],
+        'tools' => RARAXUAN_CHAT_DEFAULT_TOOLS,
         'audience' => 'all',          // all | logged_in
         'floating' => true,           // the bubble on every page (except hide_paths)
         'hide_paths' => '',           // one path per line, /checkout or /shop/*
@@ -49,7 +63,7 @@ function raraxuan_chat_options()
         'own_button' => false,        // no round bubble: the site's own #raraxuan-chat link opens the chat
         'hide_mobile' => false,       // no round bubble on phones (#raraxuan-chat links still open it)
         'follow_look' => true,        // #raraxuan-chat / #raraxuan-contact links take the Look set in Raraxuan
-    ], is_array($saved) ? $saved : []);
+    ], $saved);
 }
 
 /**
@@ -121,6 +135,7 @@ function raraxuan_chat_mcp_url()
 }
 
 require_once __DIR__.'/includes/tools.php';
+require_once __DIR__.'/includes/pages.php';
 require_once __DIR__.'/includes/bubble.php';
 require_once __DIR__.'/includes/mcp.php';
 require_once __DIR__.'/includes/placement.php';
