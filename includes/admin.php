@@ -198,7 +198,7 @@ function raraxuan_chat_settings_page()
             <span class="rxc-meta">v<?php echo esc_html(RARAXUAN_CHAT_VERSION); ?>
                 · <a href="<?php echo esc_url('https://github.com/'.RARAXUAN_CHAT_REPO.'/releases'); ?>" target="_blank" rel="noopener"><?php esc_html_e('Release notes', 'raraxuan-chat'); ?></a>
                 · <a href="<?php echo esc_url('https://github.com/'.RARAXUAN_CHAT_REPO); ?>" target="_blank" rel="noopener">GitHub</a></span></h1>
-        <p><?php esc_html_e('An AI chat on your site. Visitors get answers from your FAQ; logged-in users can also ask about their own account (and their orders, with WooCommerce). The chat only reads: it never changes anything.', 'raraxuan-chat'); ?></p>
+        <p><?php esc_html_e('An AI chat on your site. Visitors get answers from your FAQ and Knowledge Base; logged-in users can also ask about their own account (and their orders, with WooCommerce). The chat only reads: it never changes anything.', 'raraxuan-chat'); ?></p>
 
         <?php if (isset($_GET['token']) && ! $newToken) { ?>
             <div class="notice notice-warning"><p><?php esc_html_e('The new token was already shown once. Lost it? Generate a new one.', 'raraxuan-chat'); ?></p></div>
@@ -340,6 +340,7 @@ function raraxuan_chat_settings_page()
                             </label><br>
                         <?php } ?>
                         <p class="description"><?php esc_html_e('Each user only ever sees their own data. Visitors who are not logged in get no lookups.', 'raraxuan-chat'); ?></p>
+                        <p class="description"><?php esc_html_e('To answer them too, connect a Knowledge Base in Raraxuan → Knowledge → Connect WordPress: it imports your pages and works for every visitor.', 'raraxuan-chat'); ?></p>
                     </td>
                 </tr>
             </table>

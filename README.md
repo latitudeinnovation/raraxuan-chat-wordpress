@@ -1,6 +1,6 @@
 # Raraxuan Chat for WordPress
 
-Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or the Elementor widget. The AI can read every public page and post (header, footer, Elementor templates, shop and archive pages included) with the **List pages** and **Read a page** tools. Logged-in users can ask about their own account (and WooCommerce orders). Read only: it never changes data.
+Raraxuan AI chat for any WordPress site: a floating bubble, or a chat box placed with a shortcode or the Elementor widget. The AI can read every public page and post (header, footer, Elementor templates, shop and archive pages included) with the **List pages** and **Read a page** tools (logged-in users only). Visitors who are not logged in get no tools: for them, connect a **Knowledge Base** in Raraxuan (Admin → Knowledge → Connect WordPress), which imports your pages and answers everyone. Logged-in users can ask about their own account (and WooCommerce orders). Read only: it never changes data.
 
 ## Install
 
